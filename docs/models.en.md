@@ -53,6 +53,30 @@ print(FaceRecognizer(pack="buffalo_l").pack is LARGE_PACK)  # True
 Building a `FaceRecognizer` downloads and loads nothing; that happens on the
 first call, or on `load()`.
 
+### Choosing through the environment
+
+`TEMPEST_FACE_PACK` changes the default pack of the whole process, without
+touching the code:
+
+```bash
+TEMPEST_FACE_PACK=buffalo_l
+```
+
+It applies to a `FaceRecognizer()` and an `ensure_models()` that receive no
+`pack=`. An explicit `pack=` always wins over the variable, and an unknown name
+raises `ValueError` with the list of the ones that exist.
+
+```python
+import os
+
+from tempest_faces import FaceRecognizer, default_pack
+
+os.environ["TEMPEST_FACE_PACK"] = "buffalo_l"
+print(default_pack().name)  # buffalo_l
+print(FaceRecognizer().pack.name)  # buffalo_l
+print(FaceRecognizer(pack="buffalo_s").pack.name)  # buffalo_s
+```
+
 ## Fetching at build time
 
 ```python
@@ -99,6 +123,29 @@ print(FaceRecognizer(pack=MY_PACK).pack.name)  # my_pack
 
 Replace the two digests with the `sha256sum` of your files. Without them (the
 default is `None`) the file is not checked.
+
+With `register_pack` the pack works by name, in `pack=` and in
+`TEMPEST_FACE_PACK`:
+
+```python
+from tempest_faces import FaceModelPack, FaceRecognizer, register_pack
+
+register_pack(
+    FaceModelPack(
+        name="my_pack",
+        url="https://models.example.com/my_pack.zip",
+        detector="detector.onnx",
+        recognizer="recognizer.onnx",
+        embedding_dimensions=512,
+        megabytes=20,
+    )
+)
+print(FaceRecognizer(pack="my_pack").pack.name)  # my_pack
+```
+
+Call it at process startup, before the first `FaceRecognizer`. A name already
+used by other weights is refused with `ValueError`: `buffalo_s` always means
+the same models.
 
 When the models are already on disk, point at the paths and nothing is
 downloaded:
@@ -151,5 +198,7 @@ without installing anything from the system.
 
 - Code: MIT. Default weights: **internal, non-commercial use**.
 - Commercial use: an InsightFace license or your own weights in `pack=`.
+- `pack=` at the call, `TEMPEST_FACE_PACK` for the process, `register_pack` to
+  name your own weights.
 - `ensure_models()` at build time; `TEMPEST_FACE_MODEL_DIR` picks the cache.
 - Storing vectors? Pin the pack by name.

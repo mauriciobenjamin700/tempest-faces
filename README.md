@@ -54,7 +54,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Choosing the weights is one argument:
+Choosing the weights is one argument, or the `TEMPEST_FACE_PACK` variable for
+the whole process:
 
 ```python
 from tempest_faces import FaceRecognizer
@@ -62,6 +63,9 @@ from tempest_faces import FaceRecognizer
 print(FaceRecognizer().pack.name)  # buffalo_s
 print(FaceRecognizer(pack="buffalo_l").pack.name)  # buffalo_l
 ```
+
+`register_pack` gives your own weights a name. Code that stores vectors should
+name its pack: vectors from two packs cannot be compared.
 
 ## What is in it
 
@@ -71,7 +75,7 @@ Every public name is exported from the `tempest_faces` root.
 | --- | --- |
 | Recognition | `FaceRecognizer`, `compare_faces`, `DEFAULT_MATCH_THRESHOLD`, `DetectedFace` |
 | Detection only | `FaceRecognizer.detect`, `FaceDetector`, `BoundingBox` |
-| Weights | `FaceModelPack`, `LIGHT_PACK`, `LARGE_PACK`, `PACKS`, `ensure_models` |
+| Weights | `FaceModelPack`, `LIGHT_PACK`, `LARGE_PACK`, `register_pack`, `default_pack`, `ensure_models` |
 | Geometry | `align_face`, `similarity_transform`, `ARCFACE_TEMPLATE` |
 
 ## Coming from tempest-fastapi-sdk

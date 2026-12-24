@@ -28,7 +28,7 @@ from tempest_common.lifecycle import ModelLifecycle
 
 from tempest_faces.detector import FaceDetector
 from tempest_faces.geometry import align_face
-from tempest_faces.models import LIGHT_PACK, ensure_models, resolve_pack
+from tempest_faces.models import ensure_models, resolve_pack
 from tempest_faces.schemas import DetectedFace
 
 if TYPE_CHECKING:
@@ -79,7 +79,7 @@ class FaceRecognizer:
     def __init__(
         self,
         *,
-        pack: FaceModelPack | str = LIGHT_PACK,
+        pack: FaceModelPack | str | None = None,
         cache_dir: str | Path | None = None,
         detector_model: str | Path | None = None,
         recognizer_model: str | Path | None = None,
@@ -92,7 +92,10 @@ class FaceRecognizer:
         """Initialize the recognizer without loading anything.
 
         Args:
-            pack (FaceModelPack | str): Model pack, by object or name.
+            pack (FaceModelPack | str | None): Model pack, by object or name.
+                ``None`` uses :func:`~tempest_faces.models.default_pack`:
+                ``TEMPEST_FACE_PACK``, or the light pack. Name it when you
+                store the vectors, which only compare within one pack.
             cache_dir (str | Path | None): Where packs are cached.
             detector_model (str | Path | None): Override the detection
                 model path, skipping the pack download.

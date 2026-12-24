@@ -49,7 +49,9 @@ from tempest_faces.models import LIGHT_PACK as LIGHT_PACK
 from tempest_faces.models import PACKS as PACKS
 from tempest_faces.models import FaceModelPack as FaceModelPack
 from tempest_faces.models import default_cache_dir as default_cache_dir
+from tempest_faces.models import default_pack as default_pack
 from tempest_faces.models import ensure_models as ensure_models
+from tempest_faces.models import register_pack as register_pack
 from tempest_faces.models import resolve_pack as resolve_pack
 from tempest_faces.recognizer import (
     DEFAULT_MATCH_THRESHOLD as DEFAULT_MATCH_THRESHOLD,
@@ -86,7 +88,9 @@ __all__: list[str] = [
     "align_face",
     "compare_faces",
     "default_cache_dir",
+    "default_pack",
     "ensure_models",
+    "register_pack",
     "resolve_pack",
     "similarity_transform",
 ]

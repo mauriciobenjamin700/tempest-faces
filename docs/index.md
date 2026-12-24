@@ -49,7 +49,7 @@ Todo nome público sai da raiz, `tempest_faces`:
 | Tema | Nomes principais |
 | --- | --- |
 | [Reconhecimento facial](recognition.md) | `FaceRecognizer`, `compare_faces`, `DetectedFace`, `DEFAULT_MATCH_THRESHOLD` |
-| [Pesos e licença](models.md) | `FaceModelPack`, `LIGHT_PACK`, `LARGE_PACK`, `ensure_models` |
+| [Pesos e licença](models.md) | `FaceModelPack`, `LIGHT_PACK`, `LARGE_PACK`, `register_pack`, `ensure_models` |
 | [Referência](reference.md) | também `FaceDetector`, `align_face`, `similarity_transform` |
 
 ## Por onde começar

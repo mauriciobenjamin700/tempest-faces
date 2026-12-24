@@ -16,6 +16,12 @@ them once into a cache the deployment can bake into an image.
     (recognition-oss-pack@insightface.ai) or other weights, passed as a
     :class:`FaceModelPack` of your own.
 
+**Which pack runs is a choice**, in three places: ``pack=`` at the call, the
+``TEMPEST_FACE_PACK`` variable for the whole process (:func:`default_pack`),
+and :func:`register_pack` to give your own weights a name both accept. Two
+packs never share a vector space, so code that stores embeddings names its
+pack instead of relying on the default.
+
 **Why not insightface, which packages this already.** Measured on Python
 3.12 with insightface 2.2 (2026-12-24): it installs 22 packages and 611 MB,
 and its ``opencv-python`` dependency needs system graphics libraries —
@@ -127,11 +133,63 @@ the cases where the margin matters, and where the lighter detector starts
 missing faces the heavier one still finds.
 """
 
-PACKS: Mapping[str, FaceModelPack] = {
+_REGISTRY: dict[str, FaceModelPack] = {
     LIGHT_PACK.name: LIGHT_PACK,
     LARGE_PACK.name: LARGE_PACK,
 }
-"""Pack name to definition, for the CLI and for ``pack=`` by string."""
+"""The mutable side of :data:`PACKS`; :func:`register_pack` writes to it."""
+
+PACKS: Mapping[str, FaceModelPack] = _REGISTRY
+"""Pack name to definition, for ``pack=`` by string and ``TEMPEST_FACE_PACK``.
+
+The built-in packs plus whatever :func:`register_pack` added.
+"""
+
+
+def register_pack(pack: FaceModelPack) -> None:
+    """Make a pack available by name, to ``pack=`` and ``TEMPEST_FACE_PACK``.
+
+    Call it at import or startup, before the first recognizer is built.
+    Registering an equal pack again does nothing.
+
+    A name keeps the weights it was registered with. Two packs produce vectors
+    that cannot be compared, and both built-in ones have 512 dimensions, so
+    nothing downstream would notice a name that changed meaning.
+
+    Args:
+        pack (FaceModelPack): The pack to add under ``pack.name``.
+
+    Raises:
+        ValueError: When the name already belongs to a different pack.
+    """
+    current = _REGISTRY.get(pack.name)
+    if current is not None and current != pack:
+        raise ValueError(
+            f"pack {pack.name!r} is already registered with other weights; "
+            "register yours under another name"
+        )
+    _REGISTRY.setdefault(pack.name, pack)
+
+
+def default_pack() -> FaceModelPack:
+    """Return the pack used when a call names none.
+
+    ``TEMPEST_FACE_PACK`` picks it by name, read at each call; unset or empty,
+    it is :data:`LIGHT_PACK`.
+
+    Returns:
+        FaceModelPack: The default pack of this process.
+
+    Raises:
+        ValueError: When the variable names an unknown pack.
+    """
+    name = os.environ.get("TEMPEST_FACE_PACK")
+    if not name:
+        return LIGHT_PACK
+    try:
+        return resolve_pack(name)
+    except ValueError as exc:
+        raise ValueError(f"TEMPEST_FACE_PACK: {exc}") from exc
 
 
 def default_cache_dir() -> Path:
@@ -150,11 +208,12 @@ def default_cache_dir() -> Path:
     return Path(base) / "tempest" / "faces"
 
 
-def resolve_pack(pack: FaceModelPack | str) -> FaceModelPack:
-    """Accept a pack or its name.
+def resolve_pack(pack: FaceModelPack | str | None = None) -> FaceModelPack:
+    """Accept a pack, its name, or nothing.
 
     Args:
-        pack (FaceModelPack | str): The pack, or a key of :data:`PACKS`.
+        pack (FaceModelPack | str | None): The pack, or a key of
+            :data:`PACKS`. ``None`` is :func:`default_pack`.
 
     Returns:
         FaceModelPack: The resolved pack.
@@ -163,6 +222,8 @@ def resolve_pack(pack: FaceModelPack | str) -> FaceModelPack:
         ValueError: When the name is unknown. The message lists the ones
             that exist, so a typo is one read away from fixed.
     """
+    if pack is None:
+        return default_pack()
     if isinstance(pack, FaceModelPack):
         return pack
     try:
@@ -173,7 +234,7 @@ def resolve_pack(pack: FaceModelPack | str) -> FaceModelPack:
 
 
 def ensure_models(
-    pack: FaceModelPack | str = LIGHT_PACK,
+    pack: FaceModelPack | str | None = None,
     cache_dir: str | Path | None = None,
 ) -> tuple[Path, Path]:
     """Download a model pack if it is not cached, and return both paths.
@@ -189,7 +250,8 @@ def ensure_models(
     the cache. A pack whose digest fields are ``None`` skips the check.
 
     Args:
-        pack (FaceModelPack | str): Which pack to ensure.
+        pack (FaceModelPack | str | None): Which pack to ensure. ``None``
+            uses :func:`default_pack`.
         cache_dir (str | Path | None): Where to keep it. ``None`` uses
             :func:`default_cache_dir`.
 
@@ -197,6 +259,7 @@ def ensure_models(
         tuple[Path, Path]: ``(detector, recognizer)`` paths on disk.
 
     Raises:
+        ValueError: When the pack name is unknown.
         OSError: When the download fails, the archive lacks a model, or a
             model's SHA-256 differs from the one the pack pins.
     """
@@ -335,6 +398,8 @@ __all__: list[str] = [
     "PACKS",
     "FaceModelPack",
     "default_cache_dir",
+    "default_pack",
     "ensure_models",
+    "register_pack",
     "resolve_pack",
 ]

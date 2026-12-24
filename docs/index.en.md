@@ -49,7 +49,7 @@ Every public name comes from the root, `tempest_faces`:
 | Theme | Main names |
 | --- | --- |
 | [Face recognition](recognition.md) | `FaceRecognizer`, `compare_faces`, `DetectedFace`, `DEFAULT_MATCH_THRESHOLD` |
-| [Weights and license](models.md) | `FaceModelPack`, `LIGHT_PACK`, `LARGE_PACK`, `ensure_models` |
+| [Weights and license](models.md) | `FaceModelPack`, `LIGHT_PACK`, `LARGE_PACK`, `register_pack`, `ensure_models` |
 | [Reference](reference.md) | also `FaceDetector`, `align_face`, `similarity_transform` |
 
 ## Where to start

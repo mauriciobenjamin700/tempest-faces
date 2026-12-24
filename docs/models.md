@@ -52,6 +52,30 @@ print(FaceRecognizer(pack="buffalo_l").pack is LARGE_PACK)  # True
 Construir o `FaceRecognizer` não baixa nem carrega nada; isso acontece na
 primeira chamada, ou no `load()`.
 
+### Escolher pelo ambiente
+
+`TEMPEST_FACE_PACK` troca o pack padrão do processo inteiro, sem mexer no
+código:
+
+```bash
+TEMPEST_FACE_PACK=buffalo_l
+```
+
+Vale para o `FaceRecognizer()` e para o `ensure_models()` que não recebem
+`pack=`. Um `pack=` explícito sempre vence a variável, e um nome desconhecido
+levanta `ValueError` com a lista dos que existem.
+
+```python
+import os
+
+from tempest_faces import FaceRecognizer, default_pack
+
+os.environ["TEMPEST_FACE_PACK"] = "buffalo_l"
+print(default_pack().name)  # buffalo_l
+print(FaceRecognizer().pack.name)  # buffalo_l
+print(FaceRecognizer(pack="buffalo_s").pack.name)  # buffalo_s
+```
+
 ## Baixar no build
 
 ```python
@@ -98,6 +122,29 @@ print(FaceRecognizer(pack=MEU_PACK).pack.name)  # meu_pack
 
 Troque os dois digests pelos do `sha256sum` dos seus arquivos. Sem eles (o
 padrão é `None`), o arquivo não é conferido.
+
+Com `register_pack` o pack passa a valer pelo nome, em `pack=` e em
+`TEMPEST_FACE_PACK`:
+
+```python
+from tempest_faces import FaceModelPack, FaceRecognizer, register_pack
+
+register_pack(
+    FaceModelPack(
+        name="meu_pack",
+        url="https://modelos.example.com/meu_pack.zip",
+        detector="detector.onnx",
+        recognizer="recognizer.onnx",
+        embedding_dimensions=512,
+        megabytes=20,
+    )
+)
+print(FaceRecognizer(pack="meu_pack").pack.name)  # meu_pack
+```
+
+Chame na subida do processo, antes do primeiro `FaceRecognizer`. Um nome já
+usado por outros pesos é recusado com `ValueError`: `buffalo_s` significa
+sempre os mesmos modelos.
 
 Se os modelos já estão no disco, aponte os caminhos, e nada é baixado:
 
@@ -149,5 +196,7 @@ instalar nada do sistema.
 
 - Código: MIT. Pesos padrão: **uso interno e não comercial**.
 - Uso comercial: licença do InsightFace ou os seus pesos em `pack=`.
+- `pack=` na chamada, `TEMPEST_FACE_PACK` no processo, `register_pack` para dar
+  nome aos seus pesos.
 - `ensure_models()` no build; `TEMPEST_FACE_MODEL_DIR` escolhe o cache.
 - Guarda vetor? Fixe o pack pelo nome.

@@ -21,6 +21,11 @@ global. Aqui fica só o que difere. Base: `tempest-common`. Irmãos:
   dimensões, então `compare_faces` não acusa a mistura: a mesma foto deu
   −0,139 a 0,028 entre `buffalo_s` e `buffalo_l`. Mudança de padrão é major e
   diz no CHANGELOG para fixar `pack="buffalo_s"`.
+- **O pack é escolha, e nome não muda de pesos.** `pack=` vence
+  `TEMPEST_FACE_PACK`, que vence `LIGHT_PACK`; `register_pack` recusa nome já
+  usado por outros pesos. `default_pack`, `register_pack` e o `None` em
+  `pack=` nasceram aqui: o SDK não os tinha
+  (`tests/faces/test_pack_choice.py`).
 - **Nenhum import de framework, nem do SDK.** Guard:
   `tests/test_no_framework_import_guard.py`. `onnxruntime`, `PIL` e `numpy`
   são import dentro de função: a raiz importa sem o extra `[onnx]`, e o SDK

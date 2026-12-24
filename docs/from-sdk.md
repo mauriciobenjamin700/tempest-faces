@@ -25,6 +25,10 @@ projeto Django, um worker, um script.
 - A documentação diz a licença dos pesos: os padrão são para **uso interno e
   não comercial**. Os pesos são os mesmos de antes, e a licença também. Veja
   [Pesos e licença](models.md).
+- O pack padrão passou a ser escolhido também por `TEMPEST_FACE_PACK`, e
+  `register_pack` dá nome aos seus pesos
+  ([Pesos e licença](models.md#escolher-pelo-ambiente)). Sem a variável, o
+  padrão é o de antes.
 
 O cache dos modelos continua em `~/.cache/tempest/faces` e a variável
 `TEMPEST_FACE_MODEL_DIR` continua valendo, então nada é baixado de novo. Os

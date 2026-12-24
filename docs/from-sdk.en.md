@@ -25,6 +25,10 @@ Django project, a worker, a script.
 - The documentation states the license of the weights: the default ones are
   for **internal, non-commercial use**. The weights are the same as before,
   and so is their license. See [Weights and license](models.md).
+- The default pack can now also be picked with `TEMPEST_FACE_PACK`, and
+  `register_pack` names your own weights
+  ([Weights and license](models.md#choosing-through-the-environment)). Without
+  the variable, the default is the one from before.
 
 The model cache stays in `~/.cache/tempest/faces` and
 `TEMPEST_FACE_MODEL_DIR` still applies, so nothing is downloaded again. Stored
