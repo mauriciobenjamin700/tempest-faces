@@ -49,6 +49,17 @@ check: lint fmt-check type test ## Run every gate (lint + format check + mypy + 
 # Audits the committed resolution (`--locked`) with every extra, the same
 # way tempest-fastapi-sdk does. `--strict` fails when a package cannot be
 # audited, so a lookup failure never reads as "no advisories".
+# Known advisories with no fixed release yet (keep the reason next to each ID).
+#
+# pillow 13.0.0 (newest on PyPI on 2026-12-24; no fixed version exists).
+#   INT32_MIN divided by -1 in ImageMath's integer divide/modulo raises SIGFPE.
+#   Neither this package, tempest-common nor onnxruntime call ImageMath
+#   (`grep -rn ImageMath` over their sources finds nothing), and the wheel
+#   pins nothing, so a consumer resolves whatever pillow PyPI serves either
+#   way. Same exception as tempest-common. Drop this ID as soon as a fixed
+#   pillow ships.
+#   CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9)
+AUDIT_IGNORE := CVE-2026-137940
 PIP_AUDIT_VERSION := 2.10.1
 AUDIT_ARGS ?=
 
@@ -57,7 +68,7 @@ audit: ## Fail on any known advisory in the locked resolution (all extras, pip-a
 		uv export --locked --quiet --all-extras --no-dev --no-hashes --no-emit-project \
 			--format requirements-txt -o "$$req" && \
 		uvx pip-audit@$(PIP_AUDIT_VERSION) -r "$$req" --disable-pip --no-deps --strict \
-			--progress-spinner off $(AUDIT_ARGS); \
+			--progress-spinner off $(foreach id,$(AUDIT_IGNORE),--ignore-vuln $(id)) $(AUDIT_ARGS); \
 		status=$$?; rm -f "$$req"; exit $$status
 
 ## ---------- packaging ----------
