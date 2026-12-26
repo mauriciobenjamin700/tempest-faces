@@ -6,6 +6,8 @@ o [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-12-26
+
 ### Adicionado
 
 - Primeira versão: o `tempest_fastapi_sdk.faces` num pacote próprio, sem
